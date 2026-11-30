@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { supabaseBrowser } from '../lib/supabase/client';
 import {
   Home, Search, Library, UserRound, Bell, SlidersHorizontal, Heart, Play, Pause,
   SkipBack, SkipForward, Shuffle, Repeat, MoreVertical, ChevronRight, ChevronDown,
@@ -45,18 +46,28 @@ export default function Page() {
   const [accountMenu, setAccountMenu] = useState(false);
 
   useEffect(() => {
-    const stored = localStorage.getItem('pastelMusicDemoUser') || sessionStorage.getItem('pastelMusicDemoUser') || '';
-    setAccountEmail(stored);
+    let mounted = true;
+    const supabase = supabaseBrowser();
+    supabase.auth.getSession().then(({ data }) => {
+      if (!mounted) return;
+      if (!data.session) { window.location.replace('/login'); return; }
+      setAccountEmail(data.session.user.email || data.session.user.user_metadata?.username || 'สมาชิก');
+    });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!mounted) return;
+      if (!session) window.location.replace('/login');
+      else setAccountEmail(session.user.email || session.user.user_metadata?.username || 'สมาชิก');
+    });
+    return () => { mounted = false; listener.subscription.unsubscribe(); };
   }, []);
 
   const accountName = accountEmail && accountEmail !== 'guest' ? (accountEmail.split('@')[0] || 'สมาชิก') : 'Guest';
   const accountLabel = accountEmail && accountEmail !== 'guest' ? accountEmail : 'เข้าใช้งานแบบ Guest';
-  const signOut = (switchAccount = false) => {
-    localStorage.removeItem('pastelMusicDemoUser');
-    sessionStorage.removeItem('pastelMusicDemoUser');
-    setAccountEmail('');
+  const signOut = async (switchAccount = false) => {
     setAccountMenu(false);
-    window.location.href = switchAccount ? '/login' : '/login';
+    await supabaseBrowser().auth.signOut();
+    setAccountEmail('');
+    window.location.href = switchAccount ? '/login?switch=1' : '/login';
   };
 
   const filteredSongs = useMemo(() => songs.filter(s => `${s.title} ${s.artist}`.toLowerCase().includes(query.toLowerCase())), [query]);
