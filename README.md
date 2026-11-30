@@ -33,3 +33,7 @@ npm start
 - This is a front-end prototype. It does not connect to a music catalogue, authentication, persistent storage, or streaming backend.
 - Album art and artist photos are loaded from Unsplash URLs, so an internet connection is required for those images.
 - The play controls simulate player state; they do not stream actual audio.
+
+## Login page (prototype)
+- Login route: `/login`
+- This is a front-end prototype only. It checks that email/password are filled and stores the demo user in localStorage/sessionStorage; no real authentication server is connected.
