@@ -13,7 +13,13 @@ export default function LoginPage() {
   const [remember, setRemember] = useState(true);
   const [message, setMessage] = useState('');
 
-  function handleSubmit(e: FormEvent<HTMLFormElement>) {
+  function continueAsGuest() {
+    localStorage.setItem('pastelMusicDemoUser', 'guest');
+    sessionStorage.removeItem('pastelMusicDemoUser');
+    router.push('/');
+  }
+
+  function handleSubmit(e: FormEvent<HTMLFormElement) {
     e.preventDefault();
     if (!email.trim() || !password) {
       setMessage('กรุณากรอกอีเมลและรหัสผ่านให้ครบ');
@@ -44,7 +50,7 @@ export default function LoginPage() {
           <div className="login-left-foot">© 2026 Pastel Music · Listen to your mood</div>
         </div>
         <div className="login-right">
-          <div className="login-form-top"><span>ยินดีต้อนรับ</span><button type="button" onClick={()=>router.push('/')} className="skip-login">ข้ามไปหน้าหลัก</button></div>
+          <div className="login-form-top"><span>ยินดีต้อนรับ</span><button type="button" onClick={continueAsGuest} className="skip-login">ข้ามไปหน้าหลัก</button></div>
           <h2>เข้าสู่ระบบ</h2>
           <p className="login-subtitle">เข้าสู่บัญชีเพื่อไปต่อในโลกของเสียงเพลง</p>
           <form onSubmit={handleSubmit}>
@@ -57,7 +63,7 @@ export default function LoginPage() {
             <button className="login-submit" type="submit">เข้าสู่ระบบ <ArrowRight size={17}/></button>
           </form>
           <div className="login-divider"><span>หรือ</span></div>
-          <button type="button" className="guest-button" onClick={()=>router.push('/')}>เข้าใช้งานโดยไม่เข้าสู่ระบบ</button>
+          <button type="button" className="guest-button" onClick={continueAsGuest}>เข้าใช้งานโดยไม่เข้าสู่ระบบ</button>
           <div className="login-signup">ยังไม่มีบัญชี? <button type="button" onClick={()=>setMessage('ระบบสมัครสมาชิกยังไม่ได้เชื่อมต่อใน Prototype')}>สมัครสมาชิก</button></div>
           <p className="login-terms">การเข้าสู่ระบบแสดงว่าคุณยอมรับ <a href="#terms">ข้อกำหนดการใช้งาน</a> และ <a href="#privacy">นโยบายความเป็นส่วนตัว</a></p>
         </div>

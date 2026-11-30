@@ -1,11 +1,11 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Home, Search, Library, UserRound, Bell, SlidersHorizontal, Heart, Play, Pause,
   SkipBack, SkipForward, Shuffle, Repeat, MoreVertical, ChevronRight, ChevronDown,
   Download, Plus, Share2, Clock3, Music2, Flame, Moon, ListMusic, Settings,
-  Volume2, Headphones, Disc3, X, Check, Mic2
+  Volume2, Headphones, Disc3, X, Check, Mic2, LogOut
 } from 'lucide-react';
 
 type Song = { title: string; artist: string; cover: string; duration: string; mood: string };
@@ -41,6 +41,23 @@ export default function Page() {
   const [toast, setToast] = useState('');
   const [progress, setProgress] = useState(36);
   const [activeMood, setActiveMood] = useState('แนะนำ');
+  const [accountEmail, setAccountEmail] = useState('');
+  const [accountMenu, setAccountMenu] = useState(false);
+
+  useEffect(() => {
+    const stored = localStorage.getItem('pastelMusicDemoUser') || sessionStorage.getItem('pastelMusicDemoUser') || '';
+    setAccountEmail(stored);
+  }, []);
+
+  const accountName = accountEmail && accountEmail !== 'guest' ? (accountEmail.split('@')[0] || 'สมาชิก') : 'Guest';
+  const accountLabel = accountEmail && accountEmail !== 'guest' ? accountEmail : 'เข้าใช้งานแบบ Guest';
+  const signOut = (switchAccount = false) => {
+    localStorage.removeItem('pastelMusicDemoUser');
+    sessionStorage.removeItem('pastelMusicDemoUser');
+    setAccountEmail('');
+    setAccountMenu(false);
+    window.location.href = switchAccount ? '/login' : '/login';
+  };
 
   const filteredSongs = useMemo(() => songs.filter(s => `${s.title} ${s.artist}`.toLowerCase().includes(query.toLowerCase())), [query]);
   const notify = (message: string) => { setToast(message); window.setTimeout(() => setToast(''), 1800); };
@@ -59,11 +76,11 @@ export default function Page() {
       {nav.map(item => { const Icon = item.icon; return <button key={item.id} className={`side-link ${tab===item.id?'active':''}`} onClick={()=>setTab(item.id)}><Icon size={19}/>{item.label}</button>; })}
       <div className="side-label side-gap">เพลย์ลิสต์ของคุณ <button className="tiny-add" onClick={()=>notify('สร้างเพลย์ลิสต์ใหม่แล้ว') }><Plus size={15}/></button></div>
       {playlists.map((p,i)=><button className="side-playlist" key={p.name} onClick={()=>{setTab('library');notify(`เปิด ${p.name}`)}}><img src={p.cover} alt=""/><span>{p.name}</span></button>)}
-      <div className="sidebar-bottom"><div className="upgrade-card"><Headphones size={22}/><b>เพลงที่ใช่ ในทุกช่วงเวลา</b><span>ค้นพบเพลงใหม่ที่เข้ากับคุณ</span><button onClick={()=>setTab('search')}>เริ่มค้นหา</button></div><div className="mini-user"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&q=85" alt="Profile"/><span><b>Pimnisa</b><small>@pimnisa</small></span><MoreVertical size={17}/></div></div>
+      <div className="sidebar-bottom"><div className="upgrade-card"><Headphones size={22}/><b>เพลงที่ใช่ ในทุกช่วงเวลา</b><span>ค้นพบเพลงใหม่ที่เข้ากับคุณ</span><button onClick={()=>setTab('search')}>เริ่มค้นหา</button></div><button className="mini-user account-mini" onClick={()=>setTab('profile')}><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&q=85" alt="Profile"/><span><b>{accountName}</b><small>{accountEmail || 'Guest account'}</small></span><MoreVertical size={17}/></button></div>
     </aside>
 
     <section className="main-column">
-      <header className="topbar"><div className="mobile-brand"><span className="brand-mark"><Music2 size={17}/></span>pastelmusic</div><div className="breadcrumb">{tab==='home'?'หน้าหลัก':tab==='search'?'ค้นหาเพลง':tab==='library'?'คลังเพลง':'โปรไฟล์'}</div><div className="top-actions"><button className="icon-button" onClick={()=>notify('ไม่มีการแจ้งเตือนใหม่')} aria-label="Notifications"><Bell size={19}/><i/></button><button className="icon-button settings" onClick={()=>notify('ตั้งค่าบัญชี')} aria-label="Settings"><Settings size={19}/></button></div></header>
+      <header className="topbar"><div className="mobile-brand"><span className="brand-mark"><Music2 size={17}/></span>pastelmusic</div><div className="breadcrumb">{tab==='home'?'หน้าหลัก':tab==='search'?'ค้นหาเพลง':tab==='library'?'คลังเพลง':'โปรไฟล์'}</div><div className="top-actions"><button className="icon-button" onClick={()=>notify('ไม่มีการแจ้งเตือนใหม่')} aria-label="Notifications"><Bell size={19}/><i/></button><button className="icon-button settings" onClick={()=>setTab('profile')} aria-label="Account profile"><UserRound size={19}/></button></div></header>
       <div className="content-area">
         {tab==='home' && <>
           <section className="welcome-row"><div><p className="eyebrow">GOOD EVENING ✨</p><h1>ฟังเพลงที่คุณชอบ<br/>ได้ทุกที่ ทุกเวลา <span>♫</span></h1><p className="muted">เติมช่วงเวลาของคุณให้พิเศษกว่าที่เคย</p></div><div className="welcome-orb"><Music2 size={32}/></div></section>
@@ -84,7 +101,7 @@ export default function Page() {
 
         {tab==='library' && <>
           <section className="library-banner"><div><p className="eyebrow">YOUR MUSIC SPACE</p><h1>คลังเพลง</h1><p>รวมเพลงโปรดของคุณไว้ในที่เดียว</p></div><div className="library-icon"><Library size={42}/></div></section>
-          <div className="profile-strip"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&q=85" alt="Pimnisa"/><div><b>Pimnisa</b><small>@pimnisa · สมาชิกตั้งแต่ 2024</small></div><ChevronRight size={19}/></div>
+          <div className="profile-strip"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&q=85" alt="Profile"/><div><b>{accountName}</b><small>{accountLabel}</small></div><ChevronRight size={19}/></div>
           <div className="stats-grid"><Stat icon={<Heart/>} value={liked.length+127} label="เพลงที่ชอบ" tone="pink"/><Stat icon={<Clock3/>} value="ล่าสุด" label="ประวัติการฟัง" tone="blue"/><Stat icon={<Download/>} value="24" label="เพลงออฟไลน์" tone="cyan"/><Stat icon={<Music2/>} value="6" label="เพลย์ลิสต์ของฉัน" tone="purple"/></div>
           <section className="section-block"><div className="section-head"><div><h2>เพลย์ลิสต์ของฉัน</h2><p>เพลงที่คุณบันทึกไว้</p></div><button className="text-link" onClick={()=>notify('สร้างเพลย์ลิสต์ใหม่แล้ว')}><Plus size={16}/> สร้างใหม่</button></div><div className="library-list">{playlists.map((p,i)=><button className="library-item" key={p.name} onClick={()=>{setCurrent(i);setPlaying(true)}}><img src={p.cover} alt=""/><span><b>{p.name}</b><small>{p.count}</small></span><MoreVertical size={18}/></button>)}</div></section>
           <section className="section-block"><div className="section-head"><div><h2>เพลงที่คุณถูกใจ</h2><p>เพลงโปรดที่บันทึกไว้</p></div><button className="text-link" onClick={()=>setTab('search')}>ดูทั้งหมด <ChevronRight size={15}/></button></div><div className="song-list">{songs.slice(0,3).map((s,i)=><SongRow key={i} song={s} index={i} current={current} playing={playing} liked={liked.includes(i)} onPlay={()=>{setCurrent(i);setPlaying(true)}} onLike={()=>toggleLike(i)} onMore={()=>notify('เพิ่มเพลงลงในคิวแล้ว')}/>)}</div></section>
@@ -92,7 +109,8 @@ export default function Page() {
 
         {tab==='profile' && <>
           <section className="page-heading"><p className="eyebrow">YOUR ACCOUNT</p><h1>โปรไฟล์</h1><p className="muted">จัดการบัญชีและการตั้งค่าของคุณ</p></section>
-          <div className="profile-hero"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&q=85" alt="Pimnisa"/><div><h2>Pimnisa</h2><p>@pimnisa</p><span>สมาชิก Pastel Music</span></div><button className="edit-btn" onClick={()=>notify('เปิดหน้าแก้ไขโปรไฟล์')}>แก้ไข</button></div>
+          <div className="profile-hero"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&q=85" alt="Profile"/><div><h2>{accountName}</h2><p>{accountEmail || 'Guest account'}</p><span>สมาชิก Pastel Music</span></div><button className="edit-btn" onClick={()=>notify('หน้าแก้ไขโปรไฟล์ยังไม่เปิดใช้งาน')}>แก้ไข</button></div>
+          <section className="account-actions-card"><div><b>จัดการบัญชีผู้ใช้</b><small>ออกจากระบบหรือเปลี่ยนไปใช้บัญชีอื่นบนอุปกรณ์นี้</small></div><div className="account-action-buttons"><button className="switch-account-btn" onClick={()=>signOut(true)}><UserRound size={16}/> สลับบัญชี</button><button className="logout-btn" onClick={()=>signOut(false)}><LogOut size={16}/> ออกจากระบบ</button></div></section>
           <div className="stats-grid profile-stats"><Stat icon={<Heart/>} value="128" label="เพลงที่ชอบ" tone="pink"/><Stat icon={<ListMusic/>} value="6" label="เพลย์ลิสต์" tone="purple"/><Stat icon={<Clock3/>} value="42 ชม." label="เวลาที่ฟัง" tone="blue"/><Stat icon={<Headphones/>} value="24" label="ดาวน์โหลด" tone="cyan"/></div>
           <section className="section-block"><div className="section-head"><div><h2>การตั้งค่า</h2><p>ปรับแต่งประสบการณ์การฟังเพลง</p></div></div><div className="settings-list">{[{icon:UserRound,title:'ข้อมูลส่วนตัว',desc:'ชื่อผู้ใช้ อีเมล และบัญชี'},{icon:Bell,title:'การแจ้งเตือน',desc:'จัดการการแจ้งเตือนของคุณ'},{icon:Volume2,title:'คุณภาพเสียง',desc:'ปรับคุณภาพการสตรีมเพลง'},{icon:Download,title:'การดาวน์โหลด',desc:'จัดการเพลงออฟไลน์'},{icon:Settings,title:'ตั้งค่าทั่วไป',desc:'ภาษา ธีม และความเป็นส่วนตัว'}].map(({icon:Icon,title,desc})=><button className="setting-item" key={title} onClick={()=>notify(`เปิด${title}`)}><span className="setting-icon"><Icon size={19}/></span><span><b>{title}</b><small>{desc}</small></span><ChevronRight size={18}/></button>)}</div></section>
         </>}
