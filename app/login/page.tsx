@@ -19,7 +19,8 @@ export default function LoginPage() {
     router.push('/');
   }
 
-  function handleSubmit(e: FormEvent<HTMLFormElement) {
+  
+function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!email.trim() || !password) {
       setMessage('กรุณากรอกอีเมลและรหัสผ่านให้ครบ');
